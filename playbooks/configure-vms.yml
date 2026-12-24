@@ -64,6 +64,13 @@
         port: '6443'
         proto: tcp
 
+    - name: Configura UFW - abilita il gateway OpenFaaS
+      ufw:
+        rule: allow
+        port: '31112'
+        proto: tcp
+      when: vm_role == 'k3s'
+
     - name: Abilita UFW
       ufw:
         state: enabled

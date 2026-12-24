@@ -125,27 +125,6 @@ locals {
     )
   }
 
-  # Create port mappings for each VM service
-  port_mappings = merge(
-    # SSH port mappings
-    {
-      for i in range(var.vm_count) :
-      "${proxmox_virtual_environment_vm.ubuntu-vm[i].name}_ssh" => 2200 + i
-    },
-    # K3s port mappings - only for VMs with k3s role
-    {
-      for i in range(var.vm_count) :
-      "${proxmox_virtual_environment_vm.ubuntu-vm[i].name}_k3s" => 6443 + i
-      if local.vm_roles_resolved[proxmox_virtual_environment_vm.ubuntu-vm[i].name] == "k3s"
-    },
-    # Docker port mappings - only for VMs with docker role
-    {
-      for i in range(var.vm_count) :
-      "${proxmox_virtual_environment_vm.ubuntu-vm[i].name}_docker" => 2375 + i
-      if local.vm_roles_resolved[proxmox_virtual_environment_vm.ubuntu-vm[i].name] == "docker"
-    }
-  )
-
   # Template variables
   template_vars = {
     # Proxmox host information
@@ -180,16 +159,16 @@ locals {
           vm_user = var.ci_user
           vm_role = "k3s"
         }] : [],
-        # Docker service for VMs with docker role
-        local.vm_roles_resolved[proxmox_virtual_environment_vm.ubuntu-vm[i].name] == "docker" ? [{
-          name    = "${proxmox_virtual_environment_vm.ubuntu-vm[i].name}_docker"
+        # OpenFaaS gateway (NodePort), installed on the VMs with k3s role
+        local.vm_roles_resolved[proxmox_virtual_environment_vm.ubuntu-vm[i].name] == "k3s" ? [{
+          name    = "${proxmox_virtual_environment_vm.ubuntu-vm[i].name}_openfaas"
           vm_id   = proxmox_virtual_environment_vm.ubuntu-vm[i].vm_id
           vm_name = proxmox_virtual_environment_vm.ubuntu-vm[i].name
           vm_ip   = chomp(data.local_file.vm_ip[i].content)
-          vm_port = 2375
-          service = "docker"
+          vm_port = 31112
+          service = "OpenFaaS"
           vm_user = var.ci_user
-          vm_role = "docker"
+          vm_role = "k3s"
         }] : []
       )
     ])

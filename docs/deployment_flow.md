@@ -12,7 +12,7 @@
     - For each VM, the `wait_for_vm.sh` script is executed, which waits for IP assignment, verifies the guest agent, and system status.
 7.  **NAT Rules Configuration (Ansible)**:
     - Generates an Ansible inventory file (`inventories/inventory-nat-rules.ini`) based on OpenTofu's output.
-    - Executes the Ansible playbook `add_nat_rules.yml` to configure NAT rules (SSH and K3s API) on the Proxmox host.
+    - Executes the Ansible playbook `add_nat_rules.yml` to configure NAT rules (SSH, K3s API and OpenFaaS) on the Proxmox host.
     - Generates a specific inventory file for SSH connections (`inventories/inventory_updates.ini`).
 8.  **VM Configuration (Ansible)**:
     - Executes the Ansible playbook `configure-vms.yml` for initial VM configuration.

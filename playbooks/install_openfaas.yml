@@ -75,11 +75,11 @@
       ansible.builtin.debug:
         msg: |
           OpenFaaS has been installed successfully!
-          Gateway URL: http://{{ ansible_host }}:31112
+          Gateway URL: http://{{ ansible_host }}:{{ openfaas_port_external }}
           Username: admin
           Password: {{ openfaas_password.stdout if openfaas_password.stdout is defined else 'Password retrieval failed - check manually' }}
           
-          To access OpenFaaS from your local machine:
+          If that port is not reachable from your machine:
           kubectl port-forward -n openfaas svc/gateway 8080:8080
           
           Then visit: http://localhost:8080

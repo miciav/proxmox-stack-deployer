@@ -362,3 +362,41 @@ def test_read_state_follows_the_workspace(tmp_path):
     (tmp_path / ".terraform" / "environment").write_text("prod")
     assert name() == "prod"
     assert name("default") == "default"
+
+
+def test_vm_inventory_has_the_nat_ports_of_each_k3s_vm():
+    jinja2 = pytest.importorskip("jinja2")
+    vms = {"vm-1": "k3s", "vm-2": "k3s", "vm-3": "docker"}
+    ports = {"SSH": 22, "k3s": 6443, "OpenFaaS": 31112}
+    hostvars = {"pve": {"ansible_ssh_private_key_file": "key"}}
+    for vm, role in vms.items():
+        for service, port in ports.items():
+            if role == "k3s" or service == "SSH":
+                hostvars[f"{vm}_{service.lower()}"] = {
+                    "vm_name": vm,
+                    "vm_role": role,
+                    "vm_port": port,
+                    "vm_user": "ubuntu",
+                }
+    services = [name for name in hostvars if name != "pve"]
+    template = deploy.BASE_DIR / "templates" / "ssh_inventory.ini.j2"
+    inventory = jinja2.Template(
+        template.read_text(), undefined=jinja2.StrictUndefined
+    ).render(
+        ansible_host="pve",
+        groups={"port_mappings": services},
+        hostvars=hostvars,
+        vm_port_mappings={name: f"port-of-{name}" for name in services},
+    )
+
+    lines = {
+        line.split()[0]: line
+        for line in inventory.splitlines()
+        if "ansible_port=" in line
+    }
+    assert lines.keys() == vms.keys()
+    for vm in ("vm-1", "vm-2"):
+        assert f"ansible_port=port-of-{vm}_ssh " in lines[vm]
+        assert f"k3s_api_port_external=port-of-{vm}_k3s " in lines[vm]
+        assert f"openfaas_port_external=port-of-{vm}_openfaas " in lines[vm]
+    assert "openfaas_port_external" not in lines["vm-3"]
