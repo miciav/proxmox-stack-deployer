@@ -2,7 +2,15 @@ terraform {
   required_providers {
     proxmox = {
       source  = "bpg/proxmox"
-      version = "0.78.2"
+      version = "0.127.0"
+    }
+    null = {
+      source  = "hashicorp/null"
+      version = "~> 3.3"
+    }
+    local = {
+      source  = "hashicorp/local"
+      version = "~> 2.9"
     }
   }
 }
@@ -63,6 +71,10 @@ resource "proxmox_virtual_environment_vm" "ubuntu-vm" {
 
   # Start VM after creation
   started = true
+
+  # The disks are deleted anyway: do not wait for a clean shutdown, which can
+  # take up to 30 minutes if the guest does not respond
+  stop_on_destroy = true
 }
 
 resource "null_resource" "wait_for_vm" {
