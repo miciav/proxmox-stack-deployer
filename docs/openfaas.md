@@ -59,7 +59,7 @@ faas-cli deploy --image functions/figlet --name figlet
 If you don't want OpenFaaS installed, use the `--no-openfaas` flag:
 
 ```bash
-./deploy.sh --no-openfaas
+python deploy.py --no-openfaas
 # or
 python deploy.py --no-openfaas
 ```

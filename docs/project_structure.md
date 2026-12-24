@@ -2,13 +2,14 @@
 
 ```
 .gitignore
+deploy.config
 deploy.py
-deploy.sh
 DEPLOYMENT_FLOW.md
 readme.md
 requirements-test.txt
 run_tests.py
 test_deploy.py
+test_webapp.py
 
 playbooks/
 ├── add_nat_rules.yml
@@ -25,21 +26,22 @@ terraform-opentofu/
 └── wait_for_vm.sh
 
 lib/
-├── ansible.sh
-├── common.sh
-├── networking.sh
-├── prereq.sh
-├── proxmox.sh
-├── ssh.sh
-├── terraform.sh
-└── utils.sh
+├── common.py
+├── prereq.py
+├── terraform.py
+└── tfconfig.py
+
+webapp/
+├── app.py
+└── static/
 
 inventories/
 ├── inventory-nat-rules.ini  # Dynamically generated
-└── ssh_connections.ini      # Dynamically generated
+└── inventory_updates.ini    # Dynamically generated
 
 templates/
 ├── inventory-nat-rules.ini.j2
+├── inventory-nat-rules.ini.tpl
 └── ssh_inventory.ini.j2
 
 # Other generated/ignored files:

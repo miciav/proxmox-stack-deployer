@@ -35,4 +35,6 @@ A lightweight dashboard is bundled in `webapp/` if you prefer to follow deployme
 2. Start the server: `python webapp/app.py` (customise the port by exporting `DEPLOY_UI_PORT`).
 3. Open `http://localhost:5000` to launch or destroy the stack.
 
-The UI mirrors the Terraform/Ansible workflow, showing live logs and a card for each phase. Cards for Docker or K3s only appear when those roles are defined in `terraform.tfvars`, so the dashboard always matches the roles that will actually run.
+The dashboard has no authentication, so it only listens on `127.0.0.1`. To reach it from other machines set `DEPLOY_UI_HOST=0.0.0.0`, on trusted networks only: anyone who can open the page can destroy the infrastructure. To call the API from scripts, add an `X-Requested-With` header to the `POST` requests.
+
+The UI draws the infrastructure (the VMs planned in `terraform.tfvars` are dashed until they exist), charts CPU and RAM of each VM as reported by Proxmox, and mirrors the Terraform/Ansible workflow with live logs and a card for each phase: click a card to see its tasks. Cards for Docker or K3s only appear when those roles are defined in `terraform.tfvars`, so the dashboard always matches the roles that will actually run.

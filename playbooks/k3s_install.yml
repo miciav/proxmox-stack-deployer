@@ -3,20 +3,14 @@
   hosts: k3s_nodes
   become: yes
   tasks:
-    - name: Check if K3s uninstall script exists
-      ansible.builtin.stat:
-        path: /usr/local/bin/k3s-uninstall.sh
-      register: k3s_uninstall_script
-
-    - name: Run K3s uninstall script if it exists
-      ansible.builtin.shell: /usr/local/bin/k3s-uninstall.sh
-      when: k3s_uninstall_script.stat.exists
     - name: Download K3s install script
       ansible.builtin.get_url:
         url: https://get.k3s.io
         dest: /tmp/k3s_install.sh
         mode: '0755'
 
+    # Skipped if K3s is already there: a new deploy must not wipe the cluster.
+    # To reinstall from scratch run k3s-uninstall.sh on the VM first.
     - name: Install K3s (single node)
       ansible.builtin.shell: /tmp/k3s_install.sh --tls-san {{ ansible_host }}
       args:
@@ -25,13 +19,6 @@
       failed_when:
         - k3s_install_result.rc != 0
         - "'Failed to wait for response' not in (k3s_install_result.stderr | default(''))"
-      changed_when: k3s_install_result.rc == 0
-
-    - name: Check K3s service status
-      ansible.builtin.systemd:
-        name: k3s
-        state: started
-        enabled: yes
 
     - name: Check K3s service status
       ansible.builtin.systemd:

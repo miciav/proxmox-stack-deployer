@@ -15,16 +15,8 @@ Before running the deployment, ensure you have the following tools installed and
 
 ### Running the Deployment
 
-The project provides two deployment options:
-
-**Option 1: Bash Script (Traditional)**
-```bash
-./deploy.sh [OPTIONS]
-```
-
-**Option 2: Python Script (Modern with Testing)**
 ```bash
 python deploy.py [OPTIONS]
 ```
 
-Both scripts provide the same functionality and command-line options.
+Run `python deploy.py --help` for the available options.
