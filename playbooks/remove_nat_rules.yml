@@ -2,8 +2,6 @@
 - name: Remove NAT rules for Proxmox VMs
   hosts: proxmox_hosts
   become: true
-  vars:
-    inventory_file: "{{ inventory_dir }}/inventory-updates.ini"
 
   tasks:
     - name: Ensure interfaces file exists
@@ -17,8 +15,10 @@
       when: not interfaces_file_stat.stat.exists
 
     - name: Remove existing NAT rules for these VMs (cleanup)
-      ansible.builtin.shell: |
-        grep -v "# VM {{ hostvars[item]['vm_id'] }} ({{ hostvars[item]['vm_name'] }}) - {{ hostvars[item]['service'] }}" {{ interfaces_file }} > {{ interfaces_file }}.tmp && mv {{ interfaces_file }}.tmp {{ interfaces_file }} || true
+      ansible.builtin.lineinfile:
+        path: "{{ interfaces_file }}"
+        regexp: "{{ ('# VM ' ~ hostvars[item]['vm_id'] ~ ' (' ~ hostvars[item]['vm_name'] ~ ') - ' ~ hostvars[item]['service']) | regex_escape }}"
+        state: absent
       loop: "{{ groups['port_mappings'] }}"
 
     - name: Flush all iptables rules

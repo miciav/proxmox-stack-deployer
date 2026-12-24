@@ -64,6 +64,13 @@
         port: '6443'
         proto: tcp
 
+    - name: Configura UFW - abilita il gateway OpenFaaS
+      ufw:
+        rule: allow
+        port: '31112'
+        proto: tcp
+      when: vm_role == 'k3s'
+
     - name: Abilita UFW
       ufw:
         state: enabled
@@ -82,6 +89,11 @@
       timezone:
         name: Europe/Rome
     
+    - name: Verifica se serve un riavvio
+      stat:
+        path: /var/run/reboot-required
+      register: reboot_required_file
+
     - name: Riavvia la VM se necessario
       reboot:
         msg: "Riavvio per applicare tutte le configurazioni"
@@ -89,7 +101,7 @@
         reboot_timeout: 300
         pre_reboot_delay: 0
         post_reboot_delay: 30
-      when: ansible_facts['reboot_required'] is defined and ansible_facts['reboot_required']
+      when: reboot_required_file.stat.exists
 
   # handlers:
   #   - name: Restart docker

@@ -2,59 +2,90 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta
-      name="viewport"
-      content="width=device-width, initial-scale=1.0"
-    />
-    <title>Proxmox Stack Deployer UI</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Proxmox Stack Deployment</title>
+    <link rel="icon" href="data:," />
     <link rel="stylesheet" href="/static/styles.css" />
   </head>
   <body>
-    <main class="layout">
-      <header class="page-header">
-        <div>
-          <p class="eyebrow">Web interface</p>
-          <h1>Proxmox Stack Deployment</h1>
-          <p class="subtitle">
-            Launch <code>deploy.py</code> and follow each major phase from a
-            browser.
-          </p>
-        </div>
-        <div class="actions">
-          <button id="startBtn" class="primary">Start Deployment</button>
-          <button id="destroyBtn" class="danger">Destroy Infrastructure</button>
-          <button id="themeToggle" class="ghost" type="button">Dark mode</button>
-          <p id="runStatus" class="status-label">Idle</p>
-        </div>
-      </header>
+    <svg width="0" height="0" class="symbols" aria-hidden="true">
+      <symbol id="i-proxmox" viewBox="0 0 64 64">
+        <path fill="currentColor" d="M13 8h11l8 10 8-10h11L32 31z" />
+        <path fill="currentColor" d="M13 56h11l8-10 8 10h11L32 33z" />
+        <path fill="#d9680f" d="M3 15h11l14 17-14 17H3l14-17z" />
+        <path fill="#d9680f" d="M61 15H50L36 32l14 17h11L47 32z" />
+      </symbol>
+      <symbol id="i-k3s" viewBox="0 0 32 32">
+        <rect x="1" y="3" width="30" height="26" rx="4" fill="#f5b80e" />
+        <path
+          d="M16 15V8M14 18l-6 4M18 18l6 4"
+          stroke="#fff"
+          stroke-width="3"
+          stroke-linecap="round"
+        />
+      </symbol>
+      <symbol id="i-docker" viewBox="0 0 32 32">
+        <path
+          fill="#1d8fe1"
+          d="M5 12h4v4H5zM10 12h4v4h-4zM15 12h4v4h-4zM10 7h4v4h-4zM15 7h4v4h-4zM15 2h4v4h-4zM1 17h24c1-3 3-4 6-3-1 3-3 4-5 4-2 6-7 9-13 9-7 0-12-3-12-10z"
+        />
+      </symbol>
+      <symbol id="i-openfaas" viewBox="0 0 32 32">
+        <rect x="1" y="1" width="30" height="30" rx="5" fill="#cfd8e3" />
+        <path
+          fill="#1a7f9c"
+          d="M5 8c6-1 10 2 11 6 1-4 5-7 11-6 0 6-4 9-9 9v8h-4v-8c-5 0-9-3-9-9z"
+        />
+      </symbol>
+    </svg>
 
-      <section class="card">
-        <h2>Deployment stages</h2>
-        <div id="stages" class="stage-list"></div>
-      </section>
-
-      <section class="card" id="usageCard" hidden>
-        <div class="metrics-header">
-          <div>
-            <p class="eyebrow">Live metrics</p>
-            <h2>VM resource usage</h2>
-            <p class="subtitle">CPU and memory reported by Proxmox</p>
+    <div class="app">
+      <main>
+        <header class="page-header">
+          <div class="title-row">
+            <h1>Proxmox Stack Deployment</h1>
+            <button id="themeToggle" class="quiet" type="button">
+              Dark mode
+            </button>
           </div>
-          <span id="metricsStatus" class="status-label">Waiting for VMs…</span>
-        </div>
-        <div id="metricsGrid" class="metrics-grid empty">
-          <p class="muted">No VM metrics available yet.</p>
-        </div>
-      </section>
+          <p>
+            Create the VMs on Proxmox, then install K3s, Docker and OpenFaaS on
+            them.
+          </p>
+          <div class="actions">
+            <button id="startBtn" class="primary" type="button">
+              Start Deployment
+            </button>
+            <button id="destroyBtn" class="danger" type="button">
+              Destroy Infrastructure
+            </button>
+            <p id="runStatus" class="run-status" role="status">Idle</p>
+          </div>
+        </header>
 
-      <section class="card">
-        <div class="logs-header">
-          <h2>Activity log</h2>
-          <small>Most recent output from deploy.py</small>
-        </div>
-        <pre id="logOutput" class="log-output">No log output yet.</pre>
-      </section>
-    </main>
+        <section class="panel" aria-labelledby="topologyTitle">
+          <h2 id="topologyTitle">Infrastructure topology</h2>
+          <div id="topology" class="topology" tabindex="0"></div>
+        </section>
+
+        <section aria-labelledby="stagesTitle">
+          <h2 id="stagesTitle">Deployment stages</h2>
+          <div id="stages" class="stages"></div>
+          <div id="stageDetail" class="panel stage-detail" hidden></div>
+        </section>
+
+        <section aria-labelledby="logTitle">
+          <h2 id="logTitle">Activity log</h2>
+          <pre id="logOutput" class="log" tabindex="0"></pre>
+        </section>
+      </main>
+
+      <aside aria-labelledby="metricsTitle">
+        <h2 id="metricsTitle">VM live metrics (Proxmox)</h2>
+        <p id="metricsStatus" class="muted" hidden></p>
+        <div id="metrics"></div>
+      </aside>
+    </div>
 
     <script src="/static/app.js"></script>
   </body>

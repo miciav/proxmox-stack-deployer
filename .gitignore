@@ -14,7 +14,7 @@
 # Logs
 **/*.log
 
-./inventories/*
+/inventories/
 # Ansible
 **/*.ini
 ./ansible
@@ -34,8 +34,6 @@ dist/
 downloads/
 eggs/
 .eggs/
-lib/
-lib64/
 parts/
 sdist/
 var/

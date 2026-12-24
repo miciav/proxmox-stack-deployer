@@ -5,6 +5,7 @@
 Before running the deployment, ensure you have the following tools installed and configured correctly:
 
 -   **Proxmox VE server**: A functional Proxmox VE server with API enabled. Ensure you have a Proxmox user with sufficient API permissions to create and manage VMs and configure network rules.
+-   **Python 3.11 or later**, with the packages listed in `requirements-test.txt`: `pip install -r requirements-test.txt`.
 -   **OpenTofu**: Installed and configured on your local system. You can find the official installation guide [here](https://opentofu.org/docs/cli/install/).
     -   Verify installation: `tofu --version`
 -   **Ansible**: Installed on your local system. You can install it via pip: `pip install ansible`.
@@ -15,16 +16,8 @@ Before running the deployment, ensure you have the following tools installed and
 
 ### Running the Deployment
 
-The project provides two deployment options:
-
-**Option 1: Bash Script (Traditional)**
-```bash
-./deploy.sh [OPTIONS]
-```
-
-**Option 2: Python Script (Modern with Testing)**
 ```bash
 python deploy.py [OPTIONS]
 ```
 
-Both scripts provide the same functionality and command-line options.
+Run `python deploy.py --help` for the available options.

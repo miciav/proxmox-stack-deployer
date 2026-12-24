@@ -17,9 +17,18 @@
         msg: "Interfaces file {{ interfaces_file }} does not exist"
       when: not interfaces_file_stat.stat.exists
 
+    # Must run before the reserved ports are computed: otherwise the VMs' own
+    # ports look taken and every run moves them to new ones
+    - name: Remove existing NAT rules for these VMs (cleanup)
+      ansible.builtin.lineinfile:
+        path: "{{ interfaces_file }}"
+        regexp: "{{ ('# VM ' ~ hostvars[item]['vm_id'] ~ ' (' ~ hostvars[item]['vm_name'] ~ ') - ' ~ hostvars[item]['service']) | regex_escape }}"
+        state: absent
+      loop: "{{ groups['port_mappings'] }}"
+
     - name: Get list of currently used ports
       ansible.builtin.shell: |
-        ss -tln | awk 'NR>1 {gsub(/.*:/,""),"",$4); print $4}' | sort -n | uniq
+        ss -tln | awk 'NR>1 {sub(/.*:/, "", $4); print $4}' | sort -n | uniq
       register: used_ports_result
       changed_when: false
 
@@ -66,13 +75,6 @@
           {% endif %}
           {% endfor %}
 
-    - name: Remove existing NAT rules for these VMs (cleanup)
-      ansible.builtin.shell: |
-        grep -v "# VM {{ hostvars[item]['vm_id'] }} ({{ hostvars[item]['vm_name'] }}) - {{ hostvars[item]['service'] }}" {{ interfaces_file }} > {{ interfaces_file }}.tmp && mv {{ interfaces_file }}.tmp {{ interfaces_file }} || true
-      loop: "{{ groups['port_mappings'] }}"
-
-
-
     - name: Add post-up NAT rules with dynamic ports
       community.general.interfaces_file:
         dest: "{{ interfaces_file }}"
@@ -82,13 +84,15 @@
         state: present
       loop: "{{ groups['port_mappings'] | sort }}"
 
+    # Not interfaces_file: it keeps a single post-down per interface, so it would
+    # overwrite the other VMs' rules and any post-down already on the host
     - name: Add post-down NAT rules with dynamic ports
-      community.general.interfaces_file:
-        dest: "{{ interfaces_file }}"
-        iface: "{{ target_interface }}"
-        option: "post-down"
-        value: "iptables -t nat -D PREROUTING -i {{ source_interface }} -p tcp --dport {{ vm_port_mappings[item] }} -j DNAT --to {{ hostvars[item]['vm_ip'] }}:{{ hostvars[item]['vm_port'] }} # VM {{ hostvars[item]['vm_id'] }} ({{ hostvars[item]['vm_name'] }}) - {{ hostvars[item]['service'] }}"
-        state: present
+      ansible.builtin.lineinfile:
+        path: "{{ interfaces_file }}"
+        insertafter: "{{ '^\\s*post-up .*' ~ (rule_comment | regex_escape) }}"
+        line: "    post-down iptables -t nat -D PREROUTING -i {{ source_interface }} -p tcp --dport {{ vm_port_mappings[item] }} -j DNAT --to {{ hostvars[item]['vm_ip'] }}:{{ hostvars[item]['vm_port'] }} {{ rule_comment }}"
+      vars:
+        rule_comment: "# VM {{ hostvars[item]['vm_id'] }} ({{ hostvars[item]['vm_name'] }}) - {{ hostvars[item]['service'] }}"
       loop: "{{ groups['port_mappings'] | sort }}"
 
     - name: Flush all iptables rules

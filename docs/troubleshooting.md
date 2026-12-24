@@ -6,7 +6,7 @@
 
 **Cause**: This happens because the Ansible playbook attempts to perform operations with root privileges (`become: true`) on `localhost` (the machine from which you are running the script), but it does not have a password for `sudo`.
 
-**Solution**: Ensure that the Ansible task modifying local files (like `inventory-nat-rules.ini` or `ssh_connections.ini`) has `become: false` explicitly set. This tells Ansible not to use `sudo` for that specific task, as root privileges are not required to modify files in your user directory.
+**Solution**: Ensure that the Ansible task modifying local files (like `inventory-nat-rules.ini` or `inventory_updates.ini`) has `become: false` explicitly set. This tells Ansible not to use `sudo` for that specific task, as root privileges are not required to modify files in your user directory.
 
 ### `git filter-repo` fails or is not found
 
