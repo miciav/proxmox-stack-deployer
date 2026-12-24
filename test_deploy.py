@@ -310,8 +310,7 @@ def test_unusable_private_key_is_preserved(tmp_path, monkeypatch):
 
 def test_parse_tfvars(tmp_path):
     path = tmp_path / "terraform.tfvars"
-    path.write_text(
-        r"""
+    path.write_text(r"""
 # proxmox_user = "commented@pam"
 proxmox_user = "real@pve"  # comment
 url = "https://host:8006/api2/json" // comment
@@ -324,8 +323,7 @@ vm_roles = {
   vm-2   = "docker"
 }
 last = "x"
-"""
-    )
+""")
     assert parse_tfvars(path) == {
         "proxmox_user": "real@pve",
         "url": "https://host:8006/api2/json",

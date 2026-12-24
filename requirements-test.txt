@@ -1,17 +1,18 @@
-# Test dependencies for deploy.py
-pytest>=7.0.0
-pytest-cov>=4.0.0
-pytest-mock>=3.0.0
+# Everything needed to run, test and lint the project (Python 3.11+)
 
-# Ansible integration
-ansible-runner>=2.3.1
+# Deployment
+ansible-runner>=2.4.3
 
 # Web interface
-Flask>=3.0.0
-proxmoxer>=2.0.1
-requests>=2.32.0  # HTTPS backend of proxmoxer
+Flask>=3.1.3
+proxmoxer>=2.3.0
+requests>=2.34.2  # HTTPS backend of proxmoxer
 
-# Development dependencies
-black>=22.0.0
-flake8>=5.0.0
-mypy>=0.991
+# Tests
+pytest>=9.2.0
+pytest-cov>=7.1.0
+
+# Code quality. Black is held to one year: its style changes every January
+black~=26.12
+flake8>=7.5.0
+mypy>=2.5.0
